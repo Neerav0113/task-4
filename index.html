@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Equipment Store</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: linear-gradient(to right, #e6ffe6, #f0fff4);
+}
+header {
+    background: linear-gradient(to right, #006400, #228B22);
+    color: white;
+    padding: 1rem;
+    text-align: center;
+}
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+section {
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto;
+    display: none;
+}
+
+
+#home-section { background: #f0f8ff; border-radius: 8px; }
+#todo-section { background: #f9fbe7; border-radius: 8px; }
+#contact-section { background: #fff3e0; border-radius: 8px; }
+
+
+#products-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+.product-card {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+    background: white;
+    border-radius: 6px;
+}
+.product-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+}
+.add-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    margin-top: 5px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+.add-btn:hover { background: #218838; }
+
+
+#todo-list {
+    max-width: 600px;
+    margin: auto;
+    list-style: none;
+    padding: 0;
+}
+#todo-list li {
+    background: white;
+    padding: 10px;
+    margin: 5px;
+    border-radius: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+}
+.list-buttons {
+    display: flex;
+    gap: 5px;
+}
+.remove-btn {
+    background: red;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.buy-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+form {
+    max-width: 400px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 6px;
+}
+input, textarea {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+}
+button {
+    background: #006400;
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🏏 Cricket Equipment Store</h1>
+    <nav>
+        <a onclick="showSection('home-section')">Home</a>
+        <a onclick="showSection('todo-section')">Shopping List</a>
+        <a onclick="showSection('contact-section')">Contact</a>
+    </nav>
+</header>
+
+
+<section id="home-section">
+    <h2>Our Products</h2>
+    <label>Filter by Category:
+        <select id="filter-category">
+            <option value="all">All</option>
+            <option value="bat">Bats</option>
+            <option value="ball">Balls</option>
+            <option value="gear">Protective Gear</option>
+        </select>
+    </label>
+    <label>Sort by Price:
+        <select id="sort-price">
+            <option value="none">None</option>
+            <option value="low-high">Low to High</option>
+            <option value="high-low">High to Low</option>
+        </select>
+    </label>
+    <div id="products-container"></div>
+</section>
+
+
+<section id="todo-section">
+    <h2>🛒 Shopping List</h2>
+    <ul id="todo-list"></ul>
+</section>
+
+
+<section id="contact-section">
+    <h2>📩 Contact Us</h2>
+    <form id="contact-form">
+        <input type="text" placeholder="Name" required>
+        <input type="email" placeholder="Email" required>
+        <textarea placeholder="Your message" required></textarea>
+        <button type="submit">Send</button>
+    </form>
+</section>
+
+<script>
+
+const products = [
+    { name: "SS Ton Cricket Bat", category: "bat", price: 4500, img: "ss tone bat.jpeg" },
+    { name: "MRF Genius Cricket Bat", category: "bat", price: 5500, img: "mrf bat.jpeg" },
+    { name: "Kookaburra Cricket Ball", category: "ball", price: 600, img: "kookaburra  ball.jpeg" },
+    { name: "SG Test Cricket Ball", category: "ball", price: 800, img: "sg test ball.jpeg" },
+    { name: "Batting Gloves", category: "gear", price: 1200, img: "batting gloves.jpeg" },
+    { name: "Cricket Helmet", category: "gear", price: 2500, img: "helmet.jpeg" }
+];
+
+const productContainer = document.getElementById('products-container');
+const filterCategory = document.getElementById('filter-category');
+const sortPrice = document.getElementById('sort-price');
+
+function displayProducts() {
+    productContainer.innerHTML = '';
+    let filtered = products.filter(p => filterCategory.value === 'all' || p.category === filterCategory.value);
+    if (sortPrice.value === 'low-high') filtered.sort((a, b) => a.price - b.price);
+    if (sortPrice.value === 'high-low') filtered.sort((a, b) => b.price - a.price);
+
+    filtered.forEach((p, index) => {
+        productContainer.innerHTML += `
+            <div class="product-card">
+                <img src="${p.img}" alt="${p.name}">
+                <h3>${p.name}</h3>
+                <p>₹${p.price}</p>
+                <button class="add-btn" onclick="addToShoppingList(${index})">Add to List</button>
+            </div>
+        `;
+    });
+}
+
+
+function loadShoppingList() {
+    const todoList = document.getElementById('todo-list');
+    todoList.innerHTML = '';
+    let items = JSON.parse(localStorage.getItem('shoppingList')) || [];
+    items.forEach((item, index) => {
+        let li = document.createElement('li');
+        li.innerHTML = `
+            ${item.name} - ₹${item.price}
+            <div class="list-buttons">
+                <button class="buy-btn" onclick="buyNow('${item.name}', ${item.price})">Buy Now</button>
+                <button class="remove-btn" onclick="removeFromShoppingList(${index})">❌</button>
+            </div>
+        `;
+        todoList.appendChild(li);
+    });
+}
+
+function addToShoppingList(productIndex) {
+    let items = JSON.parse(localStorage.getItem('shoppingList')) || [];
+    items.push(products[productIndex]);
+    localStorage.setItem('shoppingList', JSON.stringify(items));
+    alert(`${products[productIndex].name} added to Shopping List!`);
+    loadShoppingList();
+}
+
+function removeFromShoppingList(index) {
+    let items = JSON.parse(localStorage.getItem('shoppingList')) || [];
+    items.splice(index, 1);
+    localStorage.setItem('shoppingList', JSON.stringify(items));
+    loadShoppingList();
+}
+
+function buyNow(name, price) {
+    alert(`✅ Purchase Successful!\nYou bought "${name}" for ₹${price}.`);
+}
+
+document.getElementById('contact-form').addEventListener('submit', e => {
+    e.preventDefault();
+    alert('Thank you for contacting us!');
+});
+
+
+function showSection(sectionId) {
+    document.querySelectorAll('section').forEach(sec => sec.style.display = 'none');
+    document.getElementById(sectionId).style.display = 'block';
+}
+
+
+filterCategory.addEventListener('change', displayProducts);
+sortPrice.addEventListener('change', displayProducts);
+
+
+displayProducts();
+loadShoppingList();
+showSection('home-section');
+</script>
+
+</body>
+</html>
